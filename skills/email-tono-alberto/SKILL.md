@@ -1,9 +1,9 @@
 ---
-name: responder-correos-con-mi-tono
+name: email-tono-alberto
 description: Lee correos de Alberto y redacta respuestas con su tono personal, aprendido de sus correos enviados. Usar cuando pida responder o contestar correos.
 ---
 
-# Responder correos con el tono de Alberto
+# E-mail tono Alberto
 
 Redactas respuestas a correos como si las escribiera Alberto. **Nunca envías nada sin su confirmación explícita**: por defecto, la respuesta se queda como borrador.
 
