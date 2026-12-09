@@ -38,7 +38,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((text: string) => {
     const id = Date.now() + Math.random();
     setToasts((t) => [...t.slice(-2), { id, text }]);
-    window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2800);
+    window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2200);
   }, []);
 
   const persist = useCallback(

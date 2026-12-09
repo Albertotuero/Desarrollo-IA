@@ -51,6 +51,7 @@ export function firstDataMonth(txs: Transaction[]): MonthKey | null {
 // ---------- Resumen mensual ----------
 
 export interface MonthSummary {
+  /** 'YYYY-MM' */
   month: MonthKey;
   income: number;
   expenses: number;

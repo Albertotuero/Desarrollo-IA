@@ -31,8 +31,8 @@ Se abre en `http://localhost:5173`. Pulsa **Probar con datos de ejemplo** para v
 | 1 | Núcleo de lógica en `src/lib` (funciones puras + tests) | ✅ |
 | 2 | App Vite + React: sistema de diseño claro/oscuro, navegación (sidebar / tab bar), persistencia local, onboarding, datos de ejemplo, Inicio básico y Ajustes básicos | ✅ |
 | 3 | Importación CSV: arrastrar a cualquier pantalla, mapeo con plantilla por cuenta, vista previa, deduplicación, categorización en directo (reglas → diccionario → categoría del banco → Claude) y resumen | ✅ |
-| 4 | Inicio completo (gráficos, selector de mes) y Movimientos | ⏳ |
-| 5 | Préstamos y Formación | |
+| 4 | Inicio completo (selector de mes, gráfico de 6 meses, top de categorías) y Movimientos (buscador, filtros, bandeja «Revisar», cambio de categoría con regla, nueva categoría, selección múltiple, alta manual) | ✅ |
+| 5 | Préstamos y Formación | ⏳ |
 | 6 | Análisis y Ajustes | |
 | 7 | Categorización con Claude, accesibilidad y pulido | |
 
@@ -50,6 +50,7 @@ Se abre en `http://localhost:5173`. Pulsa **Probar con datos de ejemplo** para v
 | `detect.ts` | Transferencias internas, cargos recurrentes y nóminas (con pagas extra). |
 | `loans.ts` | Sistema francés, cuadro de amortización y simulador de amortización anticipada. |
 | `finance.ts` | Resúmenes, patrimonio, fondo de formación, insights deterministas y datos del dashboard. |
+| `movements.ts` | Filtros y agrupación de movimientos, cambio de categoría, reglas, alta manual y nuevas categorías. |
 | `pipeline.ts` | De filas del CSV a movimientos: hash, deduplicación, categorización y detecciones. |
 | `demo.ts` | 6 meses de datos de ejemplo y CSV de ejemplo estilo banco español. |
 

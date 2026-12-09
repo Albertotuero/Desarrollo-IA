@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useFinance } from '../app/store';
 import { Shell } from '../app/Shell';
 import { dashboard } from '../lib/finance';
@@ -7,18 +7,32 @@ import { AnimatedMoney, Delta, Empty, Progress } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { href } from '../app/router';
 import { buildDemoState } from '../lib/demo';
-import { monthOf } from '../lib/dates';
+import { monthOf, addMonthKey } from '../lib/dates';
+import { firstDataMonth } from '../lib/finance';
+import { FlowChart, TopCategories } from '../ui/charts';
 
 export function Inicio() {
   const { state, today, replace, toast } = useFinance();
-  // Mes mostrado: el actual si ya tiene movimientos; si no, el último con datos (el selector llega en la fase 4).
-  const month = useMemo(() => {
+  // Mes por defecto: el actual si ya tiene movimientos; si no, el último con datos.
+  const defaultMonth = useMemo(() => {
     const cur = monthOf(today);
     if (state.transactions.some((t) => t.date.startsWith(cur))) return cur;
     const last = state.transactions.reduce((m, t) => (t.date > m ? t.date : m), '');
     return last ? monthOf(last) : cur;
   }, [state.transactions, today]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const month = picked ?? defaultMonth;
+  const first = useMemo(() => firstDataMonth(state.transactions) ?? monthOf(today), [state.transactions, today]);
   const d = useMemo(() => dashboard(state, today, month), [state, today, month]);
+  const canPrev = month > first;
+  const canNext = month < monthOf(today);
+  const monthNav = (
+    <div className="month-nav" role="group" aria-label="Mes">
+      <button className="icon-btn" disabled={!canPrev} onClick={() => setPicked(addMonthKey(month, -1))} aria-label="Mes anterior"><Icon name="chevron-left" /></button>
+      <strong>{formatMonthLong(month).replace(/^./, (c) => c.toUpperCase())}</strong>
+      <button className="icon-btn" disabled={!canNext} onClick={() => setPicked(addMonthKey(month, 1))} aria-label="Mes siguiente"><Icon name="chevron-right" /></button>
+    </div>
+  );
   const hasData = state.transactions.length > 0;
 
   const loadDemo = async () => {
@@ -44,7 +58,8 @@ export function Inicio() {
   const trainingProgress = t.budget > 0 ? t.available / Math.max(t.budget, t.available) : 0;
 
   return (
-    <Shell route="inicio" title="Inicio">
+    <Shell route="inicio" title="Inicio" actions={<span className="desktop-only">{monthNav}</span>}>
+      <div className="mobile-only" style={{ display: 'flex', justifyContent: 'center', marginTop: -8, marginBottom: 12 }}>{monthNav}</div>
       <div className="grid-12">
         <section className="card card-hero span-8 fade-in" aria-labelledby="pn">
           <h2 className="section-title" id="pn">Patrimonio neto</h2>
@@ -72,8 +87,9 @@ export function Inicio() {
         <section className="span-12" aria-label={`Resumen de ${formatMonthLong(m.month)}`}>
           <h2 className="section-title">
             {formatMonthLong(m.month)}
-            {!d.partial && month !== monthOf(today) && <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}> · último mes con movimientos</span>}
-            {d.partial && <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}> · comparado con el mismo tramo del mes anterior</span>}
+            <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}>
+              {d.partial ? ' · comparado con el mismo tramo del mes anterior' : ' · comparado con el mes anterior'}
+            </span>
           </h2>
           <div className="metrics">
             <Metric label="Ingresos" value={m.income} delta={<Delta value={d.deltas.income} />} />
@@ -85,6 +101,16 @@ export function Inicio() {
               <Delta value={d.deltas.rate} points />
             </div>
           </div>
+        </section>
+
+        <section className="card span-8 fade-in" aria-labelledby="fl">
+          <h2 className="section-title" id="fl">Últimos 6 meses</h2>
+          <FlowChart data={d.flow} selected={month} onSelect={(m) => m >= first && setPicked(m)} />
+        </section>
+
+        <section className="card span-4 fade-in" aria-labelledby="tc">
+          <h2 className="section-title" id="tc">Top categorías</h2>
+          <TopCategories rows={d.topCategories} />
         </section>
 
         <section className="card span-6 fade-in" aria-labelledby="ins">
@@ -137,9 +163,6 @@ export function Inicio() {
           </ul>
         </section>
       </div>
-      <p className="muted" style={{ fontSize: 13, marginTop: 24 }}>
-        Gráficos de flujo y top de categorías: fase 4.
-      </p>
     </Shell>
   );
 }

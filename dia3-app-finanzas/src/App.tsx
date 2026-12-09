@@ -8,6 +8,7 @@ import { Placeholder, Plan } from './screens/Placeholder';
 import { Skeleton } from './ui/components';
 import { ImportProvider } from './app/importContext';
 import { Importar } from './screens/Importar';
+import { Movimientos } from './screens/Movimientos';
 
 export function App() {
   const { state, ready } = useStore();
@@ -38,6 +39,8 @@ function Screen({ route }: { route: ReturnType<typeof useRoute>['route'] }) {
       return <Inicio />;
     case 'importar':
       return <Importar />;
+    case 'movimientos':
+      return <Movimientos />;
     case 'ajustes':
       return <Ajustes />;
     case 'plan':
