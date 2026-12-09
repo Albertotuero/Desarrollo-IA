@@ -4,6 +4,17 @@ Web app responsive que reúne tu dinero en un solo sitio: arrastras los CSV de t
 
 El PRD completo está en [`docs/PRD.md`](docs/PRD.md).
 
+## Qué hace
+
+- **Importar:** arrastra o elige el CSV de tu banco. Detecta solo el formato, guarda la plantilla por cuenta, ignora duplicados y categoriza en directo: tus reglas → diccionario de comercios → categoría del banco → Claude.
+- **Inicio:** patrimonio neto, cuánto puedes invertir en formación, métricas del mes, 6 meses de ingresos y gastos, top de categorías, insights y próximos cargos.
+- **Movimientos:** buscador, filtros, bandeja «Revisar», cambio de categoría con creación de reglas, selección múltiple y alta manual.
+- **Análisis:** gastos por categoría, fijos y suscripciones; nóminas y pagas extra; ahorro mes a mes y dónde has ahorrado.
+- **Préstamos:** cuadro de amortización con amortizaciones anticipadas, intereses ahorrados y simulador.
+- **Formación:** cuánto puedes invertir sin tocar tu colchón, con el desglose del cálculo y tus objetivos.
+- **Ajustes:** cuentas, categorías, reglas, plantillas, preferencias, clave de Claude y exportar a CSV.
+- **⌘K / Ctrl+K:** ir a cualquier pantalla o buscar un movimiento.
+
 ## Cómo arrancarla
 
 Necesitas [Node.js](https://nodejs.org) 20 o superior.
@@ -34,8 +45,7 @@ Se abre en `http://localhost:5173`. Pulsa **Probar con datos de ejemplo** para v
 | 3 | Importación CSV: arrastrar a cualquier pantalla, mapeo con plantilla por cuenta, vista previa, deduplicación, categorización en directo (reglas → diccionario → categoría del banco → Claude) y resumen | ✅ |
 | 4 | Inicio completo (selector de mes, gráfico de 6 meses, top de categorías) y Movimientos (buscador, filtros, bandeja «Revisar», cambio de categoría con regla, nueva categoría, selección múltiple, alta manual) | ✅ |
 | 5 | Préstamos (tarjetas, historial de amortizaciones anticipadas, detección en movimientos, cuadro, simulador) y Formación (cifra, «¿Cómo se calcula?», objetivos, histórico, ajustes en vivo) | ✅ |
-| 6 | Análisis y Ajustes | ⏳ |
-| 7 | Categorización con Claude, accesibilidad y pulido | |
+| 6 | Análisis (gastos con donut, fijos/variables y suscripciones; nóminas con bruto/IRPF/SS; ahorro), Ajustes completos (cuentas, categorías, reglas, plantillas, exportar CSV) y buscador ⌘K | ✅ |
 
 ## Núcleo de lógica (`src/lib`)
 
@@ -54,6 +64,10 @@ Se abre en `http://localhost:5173`. Pulsa **Probar con datos de ejemplo** para v
 | `movements.ts` | Filtros y agrupación de movimientos, cambio de categoría, reglas, alta manual y nuevas categorías. |
 | `pipeline.ts` | De filas del CSV a movimientos: hash, deduplicación, categorización y detecciones. |
 | `demo.ts` | 6 meses de datos de ejemplo y CSV de ejemplo estilo banco español. |
+
+## Accesibilidad
+
+Contraste AA en claro y oscuro, foco visible con el color de acento, navegación por teclado (incluida la paleta ⌘K), áreas táctiles de 44 px, `aria-label` en controles con icono, y nada depende solo del color: los importes llevan signo y las variaciones, flecha. Respeta `prefers-reduced-motion`.
 
 ## Tests
 

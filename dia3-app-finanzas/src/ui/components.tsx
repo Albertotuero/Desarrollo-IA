@@ -42,6 +42,7 @@ export function AnimatedMoney({ value, decimals = true, className }: { value: nu
 /** Variación con flecha y signo (no depende solo del color). `goodWhenUp` invierte el color para gastos. */
 export function Delta({ value, goodWhenUp = true, points = false }: { value: number | null; goodWhenUp?: boolean; points?: boolean }) {
   if (value === null || !Number.isFinite(value)) return <span className="delta muted">—</span>;
+  if (Math.abs(value) < 0.005) return <span className="delta muted">{points ? '0 pp' : '0 %'}</span>;
   const up = value > 0;
   const good = up === goodWhenUp;
   const text = points

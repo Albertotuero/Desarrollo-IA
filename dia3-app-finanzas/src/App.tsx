@@ -11,6 +11,8 @@ import { Importar } from './screens/Importar';
 import { Movimientos } from './screens/Movimientos';
 import { Prestamos } from './screens/Prestamos';
 import { Formacion } from './screens/Formacion';
+import { Analisis } from './screens/Analisis';
+import { CommandPalette } from './app/CommandPalette';
 
 export function App() {
   const { state, ready } = useStore();
@@ -31,6 +33,7 @@ export function App() {
   return (
     <ImportProvider enabled>
       <Screen route={route} />
+      <CommandPalette />
     </ImportProvider>
   );
 }
@@ -47,6 +50,8 @@ function Screen({ route }: { route: ReturnType<typeof useRoute>['route'] }) {
       return <Prestamos />;
     case 'formacion':
       return <Formacion />;
+    case 'analisis':
+      return <Analisis />;
     case 'ajustes':
       return <Ajustes />;
     case 'plan':

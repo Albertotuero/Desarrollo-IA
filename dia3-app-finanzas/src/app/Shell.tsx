@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { href, type Route } from './router';
 import { Icon } from '../ui/Icon';
 import { useFinance } from './store';
+import { openPalette } from './CommandPalette';
 
 const DESKTOP: Array<{ route: Route; label: string; icon: string }> = [
   { route: 'inicio', label: 'Inicio', icon: 'house' },
@@ -24,6 +25,11 @@ export function Shell({ route, title, actions, children }: { route: Route; title
     <div className="app">
       <aside className="sidebar" aria-label="Navegación principal">
         <div className="brand">Finanzas personales</div>
+        <button className="nav-search" onClick={openPalette}>
+          <Icon name="search" size={18} />
+          <span>Buscar</span>
+          <kbd>⌘K</kbd>
+        </button>
         <nav className="nav">
           {DESKTOP.map((i) => (
             <a key={i.route} className="nav-item" href={href(i.route)} aria-current={current(i.route)}>

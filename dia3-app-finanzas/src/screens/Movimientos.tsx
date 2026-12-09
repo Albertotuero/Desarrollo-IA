@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFinance } from '../app/store';
 import { Shell } from '../app/Shell';
 import { useRoute } from '../app/router';
@@ -35,7 +35,11 @@ export function Movimientos() {
   const { params } = useRoute();
   const cats = useMemo(() => categoryMap(state.categories), [state.categories]);
 
-  const [f, setF] = useState<TxFilter>(() => ({ review: params.get('filtro') === 'revisar' || undefined }));
+  const [f, setF] = useState<TxFilter>(() => ({ review: params.get('filtro') === 'revisar' || undefined, q: params.get('q') || undefined }));
+  const qParam = params.get('q');
+  useEffect(() => {
+    if (qParam) setF((x) => ({ ...x, q: qParam }));
+  }, [qParam]);
   const [limit, setLimit] = useState(PAGE);
   const [openId, setOpenId] = useState<string | null>(null);
   const [proposal, setProposal] = useState<Proposal | null>(null);
