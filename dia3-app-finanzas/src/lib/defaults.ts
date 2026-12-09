@@ -62,6 +62,7 @@ export function defaultProfile(displayName = ''): Profile {
     displayName,
     emergencyMonths: 3,
     trainingPct: 0.2,
+    trainingCarryMonths: 3,
     theme: 'system',
     onboarded: false,
     anthropicApiKey: null,

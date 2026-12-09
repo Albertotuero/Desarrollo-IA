@@ -16,13 +16,14 @@ const eur0 = new Intl.NumberFormat('es-ES', {
 const pct = new Intl.NumberFormat('es-ES', { style: 'percent', maximumFractionDigits: 0 });
 
 /** "1.234,56 €" */
-export const formatEUR = (n: number) => eur.format(n).replace(/ /g, ' ');
+const tidy = (s: string) => s.replace(/\u00a0/g, ' ').replace('-', '−'); // signo menos tipográfico
+export const formatEUR = (n: number) => tidy(eur.format(Math.abs(n) < 0.005 ? 0 : n));
 /** "1.235 €" */
-export const formatEUR0 = (n: number) => eur0.format(n).replace(/ /g, ' ');
+export const formatEUR0 = (n: number) => tidy(eur0.format(Math.abs(n) < 0.5 ? 0 : n));
 /** Con signo explícito: "+12,30 €" / "−12,30 €" (no depende solo del color). */
 export const formatSigned = (n: number) =>
   (n > 0 ? '+' : n < 0 ? '−' : '') + formatEUR(Math.abs(n));
-export const formatPct = (ratio: number) => pct.format(ratio).replace(/ /g, ' ');
+export const formatPct = (ratio: number) => pct.format(ratio).replace(/\u00a0/g, ' ');
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
 const MONTHS_LONG = [

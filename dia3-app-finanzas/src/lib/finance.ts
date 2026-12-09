@@ -58,11 +58,13 @@ export interface MonthSummary {
   rate: number | null; // null si no hubo ingresos
 }
 
-export function monthSummary(txs: Transaction[], cats: CatMap, month: MonthKey): MonthSummary {
+/** `untilDay`: solo hasta ese día del mes (para comparar el mes en curso con el mismo tramo del anterior). */
+export function monthSummary(txs: Transaction[], cats: CatMap, month: MonthKey, untilDay?: number): MonthSummary {
   let income = 0;
   let expenses = 0;
   for (const t of txs) {
     if (txMonth(t) !== month) continue;
+    if (untilDay !== undefined && Number(t.date.slice(8, 10)) > untilDay) continue;
     if (isIncome(t, cats)) income += t.amount;
     else if (isExpenseLike(t, cats)) expenses += expenseValue(t);
   }
@@ -267,7 +269,8 @@ export interface TrainingFund {
   freeBalance: number; // saldo_libre
   avgNetSavings: number; // media de ahorro neto 3 meses
   monthlyBase: number; // training_pct × max(0, media)
-  carryOver: number; // remanente de meses anteriores
+  carryOver: number; // remanente de meses anteriores (con tope)
+  carryCap: number; // tope del remanente = meses × presupuesto mensual
   spentThisMonth: number;
   budget: number; // presupuesto
   available: number; // disponible
@@ -325,16 +328,20 @@ export function trainingFund(state: FinanceState, today: ISODate): TrainingFund 
   const balance = totalBalance(state);
   const freeBalance = round2(balance - cushion - committed);
 
-  // Remanente: lo presupuestado y no gastado desde el primer mes con datos (nunca negativo).
+  // Remanente: lo presupuestado y no gastado desde el primer mes con datos, nunca negativo
+  // y con tope de N meses de presupuesto (para que no se acumule sin límite).
+  const capMonths = Math.max(0, state.profile.trainingCarryMonths ?? 3);
   let carry = 0;
   if (first) {
     for (const m of monthRange(first, addMonthKey(month, -1))) {
       const base = pct * Math.max(0, avgNetSavings(state.transactions, cats, m, first));
-      carry = Math.max(0, carry + base - trainingSpent(state.transactions, cats, m));
+      carry = Math.min(capMonths * base, Math.max(0, carry + base - trainingSpent(state.transactions, cats, m)));
     }
   }
   const avgNet = avgNetSavings(state.transactions, cats, month, first);
   const monthlyBase = round2(pct * Math.max(0, avgNet));
+  const carryCap = round2(capMonths * monthlyBase);
+  carry = Math.min(carry, carryCap);
   const spent = round2(trainingSpent(state.transactions, cats, month));
   const budget = round2(monthlyBase + carry - spent);
   const available = round2(Math.max(0, Math.min(budget, freeBalance)));
@@ -352,7 +359,7 @@ export function trainingFund(state: FinanceState, today: ISODate): TrainingFund 
 
   return {
     month, fixedAvg, cushion, committed, nextPayroll, totalBalance: balance, freeBalance,
-    avgNetSavings: round2(avgNet), monthlyBase, carryOver: round2(carry), spentThisMonth: spent, budget, available, reason,
+    avgNetSavings: round2(avgNet), monthlyBase, carryOver: round2(carry), carryCap, spentThisMonth: spent, budget, available, reason,
   };
 }
 
@@ -462,7 +469,9 @@ export function insights(state: FinanceState, month: MonthKey, today?: ISODate, 
 export function dashboard(state: FinanceState, today: ISODate, month: MonthKey = monthOf(today)) {
   const cats = categoryMap(state.categories);
   const cur = monthSummary(state.transactions, cats, month);
-  const prev = monthSummary(state.transactions, cats, addMonthKey(month, -1));
+  // Mes en curso: se compara con el mismo tramo del mes anterior (del 1 al día de hoy).
+  const partialDay = monthOf(today) === month ? Number(today.slice(8, 10)) : undefined;
+  const prev = monthSummary(state.transactions, cats, addMonthKey(month, -1), partialDay);
   const prevMonthEnd = addDays(month + '-01', -1);
   const nw = netWorth(state, today);
   return {
@@ -470,6 +479,7 @@ export function dashboard(state: FinanceState, today: ISODate, month: MonthKey =
     netWorthDelta: round2(nw - netWorthAt(state, prevMonthEnd)),
     month: cur,
     previous: prev,
+    partial: partialDay !== undefined,
     deltas: {
       income: delta(cur.income, prev.income),
       expenses: delta(cur.expenses, prev.expenses),

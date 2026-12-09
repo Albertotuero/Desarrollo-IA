@@ -12,6 +12,8 @@ export interface Profile {
   displayName: string;
   emergencyMonths: number; // por defecto 3
   trainingPct: number; // 0..0.5, por defecto 0.20
+  /** Tope del remanente de formación, en meses de presupuesto (por defecto 3). */
+  trainingCarryMonths: number;
   theme: Theme;
   onboarded: boolean;
   anthropicApiKey?: string | null;

@@ -4,18 +4,33 @@ Web app responsive que reúne tu dinero en un solo sitio: arrastras los CSV de t
 
 El PRD completo está en [`docs/PRD.md`](docs/PRD.md).
 
+## Cómo arrancarla
+
+Necesitas [Node.js](https://nodejs.org) 20 o superior.
+
+```bash
+cd dia3-app-finanzas
+npm install
+npm run dev
+```
+
+Se abre en `http://localhost:5173`. Pulsa **Probar con datos de ejemplo** para verla con 6 meses de datos.
+
 ## Decisiones de esta versión
 
-- **Solo local:** los datos viven en el navegador (IndexedDB). Sin servidor ni login.
+- **Solo local:** los datos viven en el navegador (IndexedDB). Sin servidor ni login: el onboarding sustituye al registro.
 - **IA:** la capa 3 de categorización usa la API de Claude con tu propia clave, guardada solo en tu navegador. Solo se envían concepto e importe.
+- **Stack ligero:** React + Vite, CSS propio con el sistema de diseño del PRD e iconos Lucide (`react-icons/lu`). Sin Tailwind, shadcn ni librería de gráficos: menos dependencias y los gráficos finos se dibujan en SVG.
+- **Fondo de formación:** el remanente no gastado tiene un tope (por defecto 3 meses de presupuesto), configurable en Ajustes.
+- **Mes en curso:** las métricas se comparan con el mismo tramo del mes anterior (del día 1 a hoy), para que a mitad de mes no salgan variaciones engañosas.
 
 ## Plan por fases
 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 1 | Núcleo de lógica en `src/lib` (funciones puras + tests) | ✅ |
-| 2 | Proyecto Vite + React + Tailwind + shadcn/ui, sistema de diseño, persistencia local, onboarding y datos de ejemplo | ⏳ |
-| 3 | Importación CSV (drag & drop global, mapeo, vista previa, categorización en vivo) | |
+| 2 | App Vite + React: sistema de diseño claro/oscuro, navegación (sidebar / tab bar), persistencia local, onboarding, datos de ejemplo, Inicio básico y Ajustes básicos | ✅ |
+| 3 | Importación CSV (drag & drop global, mapeo, vista previa, categorización en vivo) | ⏳ |
 | 4 | Inicio y Movimientos | |
 | 5 | Préstamos y Formación | |
 | 6 | Análisis y Ajustes | |

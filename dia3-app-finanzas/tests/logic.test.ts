@@ -16,7 +16,8 @@ const TODAY = '2026-12-09';
 
 test('formato de moneda es-ES', () => {
   assert.equal(formatEUR(1234.56), '1.234,56 €');
-  assert.equal(formatEUR(-12.3), '-12,30 €');
+  assert.equal(formatEUR(-12.3), '−12,30 €');
+  assert.equal(formatEUR(-0.001), '0,00 €');
 });
 
 test('préstamo francés: 15.000 € al 5,9 % a 60 meses', () => {
@@ -84,10 +85,14 @@ test('demo: datos coherentes, insights y fondo de formación', async () => {
   assert.ok(f.cushion > 3000, JSON.stringify(f));
   assert.ok(f.available > 0, JSON.stringify(f));
   assert.equal(f.available, Math.max(0, Math.min(f.budget, f.freeBalance)));
+  assert.ok(f.carryOver <= f.carryCap + 0.01 && f.carryCap === Math.round(3 * f.monthlyBase * 100) / 100, 'remanente con tope de 3 meses');
+  // Sin tope, el remanente sería mayor.
+  const sinTope = trainingFund({ ...s, profile: { ...s.profile, trainingCarryMonths: 1000 } }, TODAY);
+  assert.ok(sinTope.carryOver > f.carryOver);
   assert.ok(monthsToReach(1200, f) !== null);
   console.log('  resumen demo →', {
     patrimonio: d.netWorth, ingresos: d.month.income, gastos: d.month.expenses,
-    formacion: f.available, colchon: f.cushion, insights: texts,
+    formacion: f.available, base: f.monthlyBase, remanente: f.carryOver, colchon: f.cushion, insights: texts,
   });
 });
 

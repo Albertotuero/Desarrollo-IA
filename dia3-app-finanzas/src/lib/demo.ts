@@ -163,7 +163,7 @@ export async function buildDemoState(today: ISODate, profile?: Partial<Profile>)
 
   const state: FinanceState = {
     profile: {
-      displayName: 'Alex', emergencyMonths: 3, trainingPct: 0.2, theme: 'system', onboarded: true,
+      displayName: 'Alex', emergencyMonths: 3, trainingPct: 0.2, trainingCarryMonths: 3, theme: 'system', onboarded: true,
       anthropicApiKey: null, createdAt: now, ...profile,
     },
     accounts: [bbva, revolut],
