@@ -9,6 +9,8 @@ import { Skeleton } from './ui/components';
 import { ImportProvider } from './app/importContext';
 import { Importar } from './screens/Importar';
 import { Movimientos } from './screens/Movimientos';
+import { Prestamos } from './screens/Prestamos';
+import { Formacion } from './screens/Formacion';
 
 export function App() {
   const { state, ready } = useStore();
@@ -41,6 +43,10 @@ function Screen({ route }: { route: ReturnType<typeof useRoute>['route'] }) {
       return <Importar />;
     case 'movimientos':
       return <Movimientos />;
+    case 'prestamos':
+      return <Prestamos />;
+    case 'formacion':
+      return <Formacion />;
     case 'ajustes':
       return <Ajustes />;
     case 'plan':

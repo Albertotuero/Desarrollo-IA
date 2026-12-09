@@ -5,7 +5,7 @@ import type { ParsedRow } from './csv';
 import { txHash, normalizeForHash } from './normalize';
 import { categorizeLocal, findCategoryByName } from './categorize';
 import { detectRecurring, detectTransfers } from './detect';
-import { matchLoanCharges } from './loans';
+import { matchLoanCharges, looksLikePrepayment } from './loans';
 
 export const uid = () => crypto.randomUUID();
 
@@ -102,6 +102,7 @@ export function applyDetections(state: Pick<FinanceState, 'transactions' | 'cate
 
   const transferCat = findCategoryByName(state.categories, 'Transferencia interna');
   const loanCat = findCategoryByName(state.categories, 'Préstamos');
+  const savingCat = findCategoryByName(state.categories, 'Ahorro/Inversión');
   const transfers = detectTransfers(state.transactions);
   for (const t of state.transactions) {
     const is = transfers.has(t.id);
@@ -118,21 +119,26 @@ export function applyDetections(state: Pick<FinanceState, 'transactions' | 'cate
     } else if (t.isTransfer && t.categoryId !== transferCat?.id) set(t, 'isTransfer', false);
   }
 
-  for (const loan of state.loans) linkLoan(loan, state.transactions, loanCat?.id ?? null).forEach((t) => changed.add(t));
+  for (const loan of state.loans) linkLoan(loan, state.transactions, loanCat?.id ?? null, savingCat?.id ?? null).forEach((t) => changed.add(t));
 
   const recurringIds = new Set(detectRecurring(state.transactions).flatMap((c) => c.txIds));
   for (const t of state.transactions) set(t, 'isRecurring', recurringIds.has(t.id));
   return [...changed];
 }
 
-/** Vincula cargos de un préstamo (concepto contiene match_keyword → loan_id y categoría Préstamos). */
-export function linkLoan(loan: Loan, txs: Transaction[], loanCategoryId: string | null): Transaction[] {
+/**
+ * Vincula cargos de un préstamo (concepto contiene match_keyword → loan_id).
+ * Las cuotas van a Préstamos; las amortizaciones anticipadas a Ahorro/Inversión, porque reducen deuda:
+ * no son un gasto, son dinero que sigue siendo tuyo (tu patrimonio no cambia).
+ */
+export function linkLoan(loan: Loan, txs: Transaction[], loanCategoryId: string | null, savingCategoryId: string | null = null): Transaction[] {
   const changed: Transaction[] = [];
   for (const t of matchLoanCharges(loan, txs)) {
-    if (t.loanId === loan.id && (!loanCategoryId || t.categoryId === loanCategoryId)) continue;
+    const target = looksLikePrepayment(t) && savingCategoryId ? savingCategoryId : loanCategoryId;
+    if (t.loanId === loan.id && (!target || t.categoryId === target || t.categorizedBy === 'user')) continue;
     t.loanId = loan.id;
-    if (loanCategoryId && t.categorizedBy !== 'user') {
-      t.categoryId = loanCategoryId;
+    if (target && t.categorizedBy !== 'user') {
+      t.categoryId = target;
       t.categorizedBy = 'rule';
       t.confidence = 1;
       t.needsReview = false;

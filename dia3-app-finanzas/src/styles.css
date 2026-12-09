@@ -1194,6 +1194,174 @@ select.fchip {
   }
 }
 
+/* ---------- Préstamos ---------- */
+
+.loan-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px 16px;
+  margin: 16px 0 0;
+}
+
+.facts dt {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-weight: 500;
+}
+
+.ring-fg {
+  transition: stroke-dashoffset 0.8s var(--ease);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: -8px 0 12px;
+  font-weight: 500;
+}
+
+.sim-out {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.amort {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  margin-top: 8px;
+  min-width: 520px;
+}
+
+.amort th {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.amort td {
+  text-align: right;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.amort th:first-child,
+.amort td:first-child {
+  text-align: left;
+}
+
+.amort tr.paid td {
+  color: var(--text-2);
+}
+
+.amort tr.current td {
+  background: var(--accent-fill);
+  font-weight: 600;
+}
+
+.pre-tag {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pos);
+}
+
+/* ---------- Formación ---------- */
+
+.how {
+  margin-top: 20px;
+}
+
+.how summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.calc {
+  margin: 8px 0 0;
+}
+
+.calc > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.calc > div:last-child {
+  font-weight: 700;
+}
+
+.calc dt small {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 400;
+}
+
+.calc dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.mini-bars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  height: 160px;
+  align-items: end;
+}
+
+.mini-bars > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 4px;
+}
+
+.mini-bars i {
+  display: block;
+  width: 14px;
+  border-radius: 7px;
+  background: var(--accent);
+  max-height: 100px;
+}
+
+.mini-bars span,
+.mini-bars small {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
 /* ---------- Animaciones ---------- */
 
 @keyframes fade {
@@ -1266,4 +1434,9 @@ select.fchip {
   .topbar .btn-sm {
     padding: 0 8px;
   }
+}
+
+.hero-fit {
+  font-size: clamp(30px, 8vw, 56px);
+  white-space: nowrap;
 }

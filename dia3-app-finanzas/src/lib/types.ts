@@ -104,6 +104,17 @@ export interface ImportBatch {
   createdAt: string;
 }
 
+export type PrepayMode = 'term' | 'payment';
+
+/** Amortización anticipada: reducir plazo (term) o reducir cuota (payment). */
+export interface Prepayment {
+  id: string;
+  date: ISODate;
+  amount: number;
+  mode: PrepayMode;
+  transactionId?: string | null;
+}
+
 export interface Loan {
   id: string;
   name: string;
@@ -112,7 +123,9 @@ export interface Loan {
   tin: number; // % anual, p. ej. 5.9
   termMonths: number;
   startDate: ISODate;
+  /** Cuota inicial (la que fijó el banco al firmar). */
   monthlyPayment: number;
+  prepayments: Prepayment[];
   accountId: string | null;
   matchKeyword: string;
   createdAt: string;

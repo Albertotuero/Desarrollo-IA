@@ -311,7 +311,7 @@ export function fixedMonthlyAverage(state: FinanceState, month: MonthKey, today:
   const fixed = prev.length ? sum / prev.length : 0;
   const loanPayments = state.loans.reduce((a, l) => {
     const st = loanStatus(l, today);
-    return a + (st.nextPayment ? l.monthlyPayment : 0);
+    return a + (st.nextPayment ? st.currentPayment : 0);
   }, 0);
   return round2(fixed + loanPayments);
 }

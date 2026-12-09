@@ -23,7 +23,7 @@ test('formato de moneda es-ES', () => {
 test('préstamo francés: 15.000 € al 5,9 % a 60 meses', () => {
   const pay = frenchPayment(15000, 5.9, 60);
   assert.equal(pay, 289.3); // 289,295… redondeado al céntimo
-  const loan: Loan = { id: 'l', name: 'Coche', lender: 'BBVA', principal: 15000, tin: 5.9, termMonths: 60, startDate: '2025-10-05', monthlyPayment: pay, accountId: null, matchKeyword: 'PRESTAMO', createdAt: '' };
+  const loan: Loan = { id: 'l', name: 'Coche', lender: 'BBVA', principal: 15000, tin: 5.9, termMonths: 60, startDate: '2025-10-05', monthlyPayment: pay, prepayments: [], accountId: null, matchKeyword: 'PRESTAMO', createdAt: '' };
   const st = loanStatus(loan, TODAY);
   assert.equal(st.schedule.length, 60);
   assert.equal(st.paidCount, 14);

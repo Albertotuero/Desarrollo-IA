@@ -106,5 +106,6 @@ function migrate(s: FinanceState): FinanceState {
   s.profile.trainingCarryMonths ??= 3;
   for (const t of s.transactions) t.bankCategory ??= null;
   s.importBatches ??= [];
+  for (const l of s.loans) l.prepayments ??= [];
   return s;
 }

@@ -45,7 +45,7 @@ export async function buildDemoState(today: ISODate, profile?: Partial<Profile>)
   })();
   const loan: Loan = {
     id: 'demo-loan-coche', name: 'Préstamo coche', lender: 'BBVA', principal: 15000, tin: 5.9, termMonths: 60,
-    startDate: loanStart, monthlyPayment: frenchPayment(15000, 5.9, 60), accountId: bbva.id, matchKeyword: 'PRESTAMO COCHE', createdAt: now,
+    startDate: loanStart, monthlyPayment: frenchPayment(15000, 5.9, 60), prepayments: [], accountId: bbva.id, matchKeyword: 'PRESTAMO COCHE', createdAt: now,
   };
 
   const raw: Array<{ acc: Account; date: ISODate; desc: string; amount: number }> = [];

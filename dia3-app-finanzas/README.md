@@ -22,6 +22,7 @@ Se abre en `http://localhost:5173`. Pulsa **Probar con datos de ejemplo** para v
 - **IA:** la capa 3 de categorización usa la API de Claude con tu propia clave, guardada solo en tu navegador. Solo se envían concepto e importe.
 - **Stack ligero:** React + Vite, CSS propio con el sistema de diseño del PRD e iconos Lucide (`react-icons/lu`). Sin Tailwind, shadcn ni librería de gráficos: menos dependencias y los gráficos finos se dibujan en SVG.
 - **Fondo de formación:** el remanente no gastado tiene un tope (por defecto 3 meses de presupuesto), configurable en Ajustes.
+- **Amortizaciones anticipadas:** cuentan como Ahorro/Inversión, no como gasto, porque reducen deuda y tu patrimonio no cambia. Las cuotas sí van a Préstamos.
 - **Mes en curso:** las métricas se comparan con el mismo tramo del mes anterior (del día 1 a hoy), para que a mitad de mes no salgan variaciones engañosas.
 
 ## Plan por fases
@@ -32,8 +33,8 @@ Se abre en `http://localhost:5173`. Pulsa **Probar con datos de ejemplo** para v
 | 2 | App Vite + React: sistema de diseño claro/oscuro, navegación (sidebar / tab bar), persistencia local, onboarding, datos de ejemplo, Inicio básico y Ajustes básicos | ✅ |
 | 3 | Importación CSV: arrastrar a cualquier pantalla, mapeo con plantilla por cuenta, vista previa, deduplicación, categorización en directo (reglas → diccionario → categoría del banco → Claude) y resumen | ✅ |
 | 4 | Inicio completo (selector de mes, gráfico de 6 meses, top de categorías) y Movimientos (buscador, filtros, bandeja «Revisar», cambio de categoría con regla, nueva categoría, selección múltiple, alta manual) | ✅ |
-| 5 | Préstamos y Formación | ⏳ |
-| 6 | Análisis y Ajustes | |
+| 5 | Préstamos (tarjetas, historial de amortizaciones anticipadas, detección en movimientos, cuadro, simulador) y Formación (cifra, «¿Cómo se calcula?», objetivos, histórico, ajustes en vivo) | ✅ |
+| 6 | Análisis y Ajustes | ⏳ |
 | 7 | Categorización con Claude, accesibilidad y pulido | |
 
 ## Núcleo de lógica (`src/lib`)
@@ -48,7 +49,7 @@ Se abre en `http://localhost:5173`. Pulsa **Probar con datos de ejemplo** para v
 | `bankcategory.ts` | Traduce la categoría que exportan algunos bancos (ING…) a las de la app. |
 | `ai.ts` | Categorización con Claude por lotes de 40 (tool use), con errores claros sin romper la importación. |
 | `detect.ts` | Transferencias internas, cargos recurrentes y nóminas (con pagas extra). |
-| `loans.ts` | Sistema francés, cuadro de amortización y simulador de amortización anticipada. |
+| `loans.ts` | Sistema francés, cuadro con amortizaciones anticipadas (reducir plazo o cuota), estado actual y simulador. |
 | `finance.ts` | Resúmenes, patrimonio, fondo de formación, insights deterministas y datos del dashboard. |
 | `movements.ts` | Filtros y agrupación de movimientos, cambio de categoría, reglas, alta manual y nuevas categorías. |
 | `pipeline.ts` | De filas del CSV a movimientos: hash, deduplicación, categorización y detecciones. |
