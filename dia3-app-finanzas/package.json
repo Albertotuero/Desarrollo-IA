@@ -1,0 +1,16 @@
+{
+  "name": "finanzas-personales",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Web app de finanzas personales: importa CSV de tu banco, categoriza y te dice cuánto puedes invertir en formación.",
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

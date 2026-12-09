@@ -1,0 +1,62 @@
+/** Minúsculas y sin espacios dobles (normalización del PRD para el hash). */
+export function normalizeForHash(s: string): string {
+  return s.toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/** Minúsculas, sin acentos, sin signos: para comparar con reglas y diccionario. */
+export function normalizeForMatch(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9ñ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export async function sha256Hex(text: string): Promise<string> {
+  const data = new TextEncoder().encode(text);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** hash = sha256(account_id + fecha + importe + concepto normalizado). */
+export function txHash(accountId: string, date: string, amount: number, description: string) {
+  return sha256Hex(`${accountId}|${date}|${amount.toFixed(2)}|${normalizeForHash(description)}`);
+}
+
+// Ruido típico de los conceptos bancarios españoles.
+const NOISE: RegExp[] = [
+  /\b(compra|pago)\s+(con\s+)?tarj(eta|\.)?(\s+(de\s+)?(credito|debito|crédito|débito))?\b/gi,
+  /\bcompra\s+en\b/gi,
+  /\btarj(eta|\.)\s*\*?\d*/gi,
+  /\b(recibo|adeudo|domiciliacion|domiciliación|cargo|pago movil|pago móvil|bizum|apple pay|google pay)\b/gi,
+  /\b(transferencia|transf\.?)\s+(recibida|emitida|inmediata|sepa)?\b/gi,
+  /\b\d*x{2,}\d+\b/gi, // 5402XXXX1234
+  /\*+\d+/g,
+  /\b\d{1,2}[/.-]\d{1,2}([/.-]\d{2,4})?\b/g, // fechas
+  /\b\d{2}:\d{2}(:\d{2})?\b/g, // horas
+  /\b\d{5,}\b/g, // referencias largas
+  /\b(es|esp|spain|madrid|barcelona)\b$/gi,
+  /\b(s\.?l\.?u?|s\.?a\.?)\b\.?/gi,
+];
+
+function titleCase(s: string): string {
+  const small = new Set(['de', 'del', 'la', 'el', 'y', 'en']);
+  return s
+    .toLowerCase()
+    .split(' ')
+    .map((w, i) => (i > 0 && small.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
+}
+
+/** "COMPRA TARJ. 5402XXXX1234 MERCADONA VALENCIA 12/11" → "Mercadona Valencia" */
+export function cleanMerchant(desc: string): string {
+  let s = ` ${desc} `;
+  for (const re of NOISE) s = s.replace(re, ' ');
+  s = s.replace(/[|;:,_*#"]+/g, ' ').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^[-.\s]+|[-.\s]+$/g, '');
+  if (!s) return titleCase(desc.trim()).slice(0, 40);
+  // Limita a 4 palabras para que se lea de un vistazo.
+  return titleCase(s.split(' ').slice(0, 4).join(' '));
+}
