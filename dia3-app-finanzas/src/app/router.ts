@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-// Router mínimo por hash (#/inicio). Sin dependencias y funciona abriendo el build como archivo.
+// Router mínimo por hash (#inicio). Sin dependencias; funciona como archivo y dentro de un iframe.
 
 export type Route = 'inicio' | 'movimientos' | 'analisis' | 'prestamos' | 'formacion' | 'ajustes' | 'plan' | 'importar';
 
@@ -26,7 +26,7 @@ export function useRoute() {
 }
 
 export const href = (route: Route, params?: Record<string, string>) =>
-  `#/${route}${params ? '?' + new URLSearchParams(params).toString() : ''}`;
+  `#${route}${params ? '?' + new URLSearchParams(params).toString() : ''}`;
 
 export const navigate = (route: Route, params?: Record<string, string>) => {
   window.location.hash = href(route, params).slice(1);
