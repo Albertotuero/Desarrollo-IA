@@ -3,6 +3,7 @@
 import type { Category, CategorizedBy, CategoryRule, Transaction } from './types';
 import { normalizeForMatch, cleanMerchant } from './normalize';
 import { lookupDictionary } from './dictionary';
+import { mapBankCategory } from './bankcategory';
 
 export const REVIEW_THRESHOLD = 0.7;
 
@@ -39,7 +40,7 @@ export function findCategoryByName(categories: Category[], name: string): Catego
  * Respeta el signo: un diccionario de gasto no se aplica a un ingreso (salvo devoluciones → misma categoría).
  */
 export function categorizeLocal(
-  tx: Pick<Transaction, 'descriptionRaw' | 'amount'>,
+  tx: Pick<Transaction, 'descriptionRaw' | 'amount'> & { bankCategory?: string | null },
   rules: CategoryRule[],
   categories: Category[],
 ): CategorizationResult {
@@ -73,6 +74,13 @@ export function categorizeLocal(
         needsReview: false,
       };
     }
+  }
+
+  // Capa 2b: la categoría que exporta el banco, si la trae.
+  const fromBank = mapBankCategory(tx.bankCategory, tx.amount);
+  const bankCat = fromBank ? findCategoryByName(categories, fromBank) : undefined;
+  if (bankCat) {
+    return { categoryId: bankCat.id, merchant: merchantGuess, categorizedBy: 'bank', confidence: 0.85, needsReview: false };
   }
 
   return { categoryId: null, merchant: merchantGuess, categorizedBy: 'none', confidence: null, needsReview: false };

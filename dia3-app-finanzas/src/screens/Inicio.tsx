@@ -7,10 +7,18 @@ import { AnimatedMoney, Delta, Empty, Progress } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { href } from '../app/router';
 import { buildDemoState } from '../lib/demo';
+import { monthOf } from '../lib/dates';
 
 export function Inicio() {
   const { state, today, replace, toast } = useFinance();
-  const d = useMemo(() => dashboard(state, today), [state, today]);
+  // Mes mostrado: el actual si ya tiene movimientos; si no, el último con datos (el selector llega en la fase 4).
+  const month = useMemo(() => {
+    const cur = monthOf(today);
+    if (state.transactions.some((t) => t.date.startsWith(cur))) return cur;
+    const last = state.transactions.reduce((m, t) => (t.date > m ? t.date : m), '');
+    return last ? monthOf(last) : cur;
+  }, [state.transactions, today]);
+  const d = useMemo(() => dashboard(state, today, month), [state, today, month]);
   const hasData = state.transactions.length > 0;
 
   const loadDemo = async () => {
@@ -64,6 +72,7 @@ export function Inicio() {
         <section className="span-12" aria-label={`Resumen de ${formatMonthLong(m.month)}`}>
           <h2 className="section-title">
             {formatMonthLong(m.month)}
+            {!d.partial && month !== monthOf(today) && <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}> · último mes con movimientos</span>}
             {d.partial && <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}> · comparado con el mismo tramo del mes anterior</span>}
           </h2>
           <div className="metrics">

@@ -104,5 +104,7 @@ export function useFinance() {
 /** Rellena campos nuevos en datos guardados con versiones anteriores. */
 function migrate(s: FinanceState): FinanceState {
   s.profile.trainingCarryMonths ??= 3;
+  for (const t of s.transactions) t.bankCategory ??= null;
+  s.importBatches ??= [];
   return s;
 }

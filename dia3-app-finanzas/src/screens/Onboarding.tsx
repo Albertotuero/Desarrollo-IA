@@ -49,7 +49,7 @@ export function Onboarding() {
       importMapping: null,
       archived: false,
     }));
-    const s: FinanceState = { profile, accounts: accs, categories: defaultCategories(), transactions: [], rules: [], loans: [], payslips: [], goals: [] };
+    const s: FinanceState = { profile, accounts: accs, categories: defaultCategories(), transactions: [], rules: [], importBatches: [], loans: [], payslips: [], goals: [] };
     replace(s);
     navigate('inicio');
   };

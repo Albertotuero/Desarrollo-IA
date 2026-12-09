@@ -46,6 +46,7 @@ export async function planImport(
       accountId: account.id,
       date: r.date,
       descriptionRaw: r.description,
+      bankCategory: r.bankCategory,
       merchant: '',
       amount: r.amount,
       balanceAfter: r.balance,

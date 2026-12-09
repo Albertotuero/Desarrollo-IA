@@ -49,7 +49,7 @@ test('BBVA: basura al principio, ";" y columnas extra', () => {
   assert.equal(a.headers[a.mapping!.amount!], 'Importe');
   assert.equal(a.headers[a.mapping!.balance!], 'Disponible');
   assert.equal(rows.length, 2);
-  assert.deepEqual(rows[0], { line: rows[0].line, date: '2026-12-05', description: 'Mercadona', amount: -45.3, balance: 1954.7 });
+  assert.deepEqual(rows[0], { line: rows[0].line, date: '2026-12-05', description: 'Mercadona', amount: -45.3, balance: 1954.7, bankCategory: null });
   assert.deepEqual(latestBalance(rows), { date: '2026-12-05', balance: 1954.7 });
 });
 
@@ -102,4 +102,29 @@ test('Comillas con separador dentro y pie de totales', () => {
   assert.equal(rows[0].description, 'Amazon, Inc.');
   assert.equal(rows[0].amount, -1234.5);
   assert.equal(errors.length, 0);
+});
+
+test('ING real (anonimizado): formato inglés, categoría del banco y saldo', async () => {
+  const fs = await import('node:fs');
+  const { categorizeLocal } = await import('../src/lib/categorize');
+  const { defaultCategories } = await import('../src/lib/defaults');
+  const { rows, a } = parse(new Uint8Array(fs.readFileSync(new URL('./fixtures/ing-ejemplo.csv', import.meta.url))));
+  assert.equal(a.delimiter, ',');
+  assert.equal(a.headerIndex, 3);
+  assert.equal(rows.length, 15);
+  assert.equal(rows.find((r) => r.description.startsWith('Nomina'))!.amount, 2850);
+  assert.equal(rows.find((r) => r.description.startsWith('Amortización'))!.amount, -1000);
+  assert.equal(rows[0].bankCategory, 'Educación y salud › Deporte y gimnasio');
+  assert.deepEqual(latestBalance(rows), { date: '2026-11-30', balance: 2105.01 });
+  const cats = defaultCategories();
+  const res = rows.map((r) => categorizeLocal({ descriptionRaw: r.description, amount: r.amount, bankCategory: r.bankCategory }, [], cats));
+  const auto = res.filter((r) => r.categorizedBy !== 'none').length;
+  assert.ok(auto / rows.length >= 0.85, `auto ${auto}/${rows.length}`);
+  const byDesc = (d: string) => res[rows.findIndex((r) => r.description.includes(d))];
+  assert.equal(byDesc('CARREF').categoryId, 'cat-supermercado');
+  assert.equal(byDesc('CARREF').merchant, 'Carrefour');
+  assert.equal(byDesc('Traspaso emitido').categoryId, 'cat-transferencia-interna');
+  assert.equal(byDesc('cuota de préstamo').categoryId, 'cat-prestamos');
+  assert.equal(byDesc('PANADERIA').merchant, 'Panaderia la Espiga');
+  assert.equal(byDesc('C.P. EJEMPLO').categoryId, 'cat-vivienda');
 });

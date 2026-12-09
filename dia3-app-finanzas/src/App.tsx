@@ -6,6 +6,8 @@ import { Inicio } from './screens/Inicio';
 import { Ajustes } from './screens/Ajustes';
 import { Placeholder, Plan } from './screens/Placeholder';
 import { Skeleton } from './ui/components';
+import { ImportProvider } from './app/importContext';
+import { Importar } from './screens/Importar';
 
 export function App() {
   const { state, ready } = useStore();
@@ -23,9 +25,19 @@ export function App() {
   }
   if (!state?.profile.onboarded) return <Onboarding />;
 
+  return (
+    <ImportProvider enabled>
+      <Screen route={route} />
+    </ImportProvider>
+  );
+}
+
+function Screen({ route }: { route: ReturnType<typeof useRoute>['route'] }) {
   switch (route) {
     case 'inicio':
       return <Inicio />;
+    case 'importar':
+      return <Importar />;
     case 'ajustes':
       return <Ajustes />;
     case 'plan':

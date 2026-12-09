@@ -4,7 +4,7 @@
 export type ISODate = string;
 
 export type CategoryKind = 'expense' | 'income' | 'transfer' | 'saving';
-export type CategorizedBy = 'rule' | 'dictionary' | 'ai' | 'user' | 'none';
+export type CategorizedBy = 'rule' | 'dictionary' | 'bank' | 'ai' | 'user' | 'none';
 export type TxSource = 'csv' | 'manual' | 'demo';
 export type Theme = 'light' | 'dark' | 'system';
 
@@ -26,6 +26,9 @@ export interface ImportMapping {
   date: number;
   description: number;
   amount?: number;
+  /** Categoría y subcategoría que exporta el propio banco (ING, BBVA…), si existen. */
+  bankCategory?: number;
+  bankSubcategory?: number;
   debit?: number;
   credit?: number;
   balance?: number;
@@ -60,6 +63,8 @@ export interface Transaction {
   accountId: string;
   date: ISODate;
   descriptionRaw: string;
+  /** Categoría del banco tal cual ("Alimentación › Supermercados y alimentación"). */
+  bankCategory: string | null;
   merchant: string;
   amount: number;
   balanceAfter: number | null;
@@ -138,6 +143,7 @@ export interface FinanceState {
   categories: Category[];
   transactions: Transaction[];
   rules: CategoryRule[];
+  importBatches: ImportBatch[];
   loans: Loan[];
   payslips: Payslip[];
   goals: TrainingGoal[];

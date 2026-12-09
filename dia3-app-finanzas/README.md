@@ -30,8 +30,8 @@ Se abre en `http://localhost:5173`. Pulsa **Probar con datos de ejemplo** para v
 | --- | --- | --- |
 | 1 | Núcleo de lógica en `src/lib` (funciones puras + tests) | ✅ |
 | 2 | App Vite + React: sistema de diseño claro/oscuro, navegación (sidebar / tab bar), persistencia local, onboarding, datos de ejemplo, Inicio básico y Ajustes básicos | ✅ |
-| 3 | Importación CSV (drag & drop global, mapeo, vista previa, categorización en vivo) | ⏳ |
-| 4 | Inicio y Movimientos | |
+| 3 | Importación CSV: arrastrar a cualquier pantalla, mapeo con plantilla por cuenta, vista previa, deduplicación, categorización en directo (reglas → diccionario → categoría del banco → Claude) y resumen | ✅ |
+| 4 | Inicio completo (gráficos, selector de mes) y Movimientos | ⏳ |
 | 5 | Préstamos y Formación | |
 | 6 | Análisis y Ajustes | |
 | 7 | Categorización con Claude, accesibilidad y pulido | |
@@ -44,7 +44,9 @@ Se abre en `http://localhost:5173`. Pulsa **Probar con datos de ejemplo** para v
 | `csv.ts` | Parser de CSV bancarios: separador, codificación, filas basura, mapeo automático, importes y fechas. |
 | `normalize.ts` | Normalización, hash SHA-256 para deduplicar y limpieza del nombre del comercio. |
 | `dictionary.ts` | Diccionario de comercios españoles → categoría. |
-| `categorize.ts` | Capas 1–2 (reglas y diccionario), respuesta de la IA y sugerencia de reglas. |
+| `categorize.ts` | Capas locales (reglas, diccionario y categoría del banco), respuesta de la IA y sugerencia de reglas. |
+| `bankcategory.ts` | Traduce la categoría que exportan algunos bancos (ING…) a las de la app. |
+| `ai.ts` | Categorización con Claude por lotes de 40 (tool use), con errores claros sin romper la importación. |
 | `detect.ts` | Transferencias internas, cargos recurrentes y nóminas (con pagas extra). |
 | `loans.ts` | Sistema francés, cuadro de amortización y simulador de amortización anticipada. |
 | `finance.ts` | Resúmenes, patrimonio, fondo de formación, insights deterministas y datos del dashboard. |
@@ -58,4 +60,4 @@ npm install
 npm test
 ```
 
-Cubren formatos de BBVA, Revolut, ING, cargo/abono, Latin-1, CSV sin cabecera, préstamos, categorización, la importación completa del CSV de ejemplo (≥ 85 % autocategorizado y sin duplicados al reimportar) y los cálculos del dashboard con los datos de ejemplo.
+Cubren formatos de BBVA, Revolut, ING (con un CSV anonimizado en `tests/fixtures`), cargo/abono, Latin-1, CSV sin cabecera, préstamos, categorización, la importación completa del CSV de ejemplo (≥ 85 % autocategorizado y sin duplicados al reimportar) y los cálculos del dashboard con los datos de ejemplo.

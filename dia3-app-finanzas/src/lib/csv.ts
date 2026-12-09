@@ -164,7 +164,7 @@ export function findHeader(rows: string[][]): { headerIndex: number; dataStart: 
   return { headerIndex: -1, dataStart: rows.length };
 }
 
-type Field = 'date' | 'valueDate' | 'description' | 'amount' | 'debit' | 'credit' | 'balance';
+type Field = 'date' | 'valueDate' | 'description' | 'amount' | 'debit' | 'credit' | 'balance' | 'bankSubcategory' | 'bankCategory';
 
 // Patrones por prioridad (el primero que casa gana). Se comparan con cabeceras normalizadas.
 const HEADER_PATTERNS: Array<[Field, RegExp[]]> = [
@@ -174,6 +174,8 @@ const HEADER_PATTERNS: Array<[Field, RegExp[]]> = [
   ['credit', [/^abonos?$/, /^haber$/, /^credit/, /^entradas?$/, /^ingresos?$/, /^abono /]],
   ['amount', [/^importe/, /^amount/, /^cantidad/]],
   ['balance', [/^saldo/, /^balance/, /^disponible/]],
+  ['bankSubcategory', [/^subcategoria/, /^subcategory/]],
+  ['bankCategory', [/^categoria/, /^category/]],
   ['description', [/^concepto/, /^descripcion/, /^description/, /^detalle/, /^movimiento/, /^beneficiario/, /^observaciones/, /^referencia/]],
 ];
 
@@ -234,6 +236,8 @@ export function detectMapping(headers: string[], sample: string[][]): ImportMapp
     debit: found.debit,
     credit: found.credit,
     balance: found.balance,
+    bankCategory: found.bankCategory,
+    bankSubcategory: found.bankSubcategory,
   };
 }
 
@@ -245,6 +249,7 @@ export interface ParsedRow {
   description: string;
   amount: number;
   balance: number | null;
+  bankCategory: string | null;
 }
 
 export interface RowError {
@@ -277,7 +282,10 @@ export function applyMapping(rows: string[][], start: number, map: ImportMapping
       errors.push({ line: i, raw: r, reason: 'Importe no reconocido' });
       continue;
     }
-    ok.push({ line: i, date, description: description || '(sin concepto)', amount: Math.round(amount * 100) / 100, balance });
+    const cat = map.bankCategory !== undefined ? (r[map.bankCategory] ?? '').trim() : '';
+    const sub = map.bankSubcategory !== undefined ? (r[map.bankSubcategory] ?? '').trim() : '';
+    const bankCategory = [cat, sub].filter(Boolean).join(' › ') || null;
+    ok.push({ line: i, date, description: description || '(sin concepto)', amount: Math.round(amount * 100) / 100, balance, bankCategory });
   }
   return { rows: ok, errors };
 }

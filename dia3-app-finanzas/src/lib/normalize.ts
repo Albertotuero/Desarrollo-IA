@@ -27,6 +27,13 @@ export function txHash(accountId: string, date: string, amount: number, descript
 
 // Ruido típico de los conceptos bancarios españoles.
 const NOISE: RegExp[] = [
+  /\([^)]*\)/g, // (BNP)
+  /\b(pago|compra)\s+en\b/gi,
+  /\breintegro(\s+efectivo)?(\s+tarjeta)?\b/gi,
+  /\bsumup\b\s*\**/gi,
+  /\btraspaso\s+(emitido|recibido)\s+(a|de)\b/gi,
+  /\btransferencia\s+(internacional\s+)?(emitida|recibida)(\s+periodica|\s+periódica)?\b/gi,
+  /\b(nomina|nómina)\s+recibida\b/gi,
   /\b(compra|pago)\s+(con\s+)?tarj(eta|\.)?(\s+(de\s+)?(credito|debito|crédito|débito))?\b/gi,
   /\bcompra\s+en\b/gi,
   /\btarj(eta|\.)\s*\*?\d*/gi,
@@ -37,8 +44,7 @@ const NOISE: RegExp[] = [
   /\b\d{1,2}[/.-]\d{1,2}([/.-]\d{2,4})?\b/g, // fechas
   /\b\d{2}:\d{2}(:\d{2})?\b/g, // horas
   /\b\d{5,}\b/g, // referencias largas
-  /\b(es|esp|spain|madrid|barcelona)\b$/gi,
-  /\b(s\.?l\.?u?|s\.?a\.?)\b\.?/gi,
+  /\b(s\.?\s?l\.?\s?u|s\.?\s?a\.?\s?u|s\.?\s?l|s\.?\s?a|a\.?\s?i\.?\s?e|slu|sau)\.?(?=[\s,]|$)/gi,
 ];
 
 function titleCase(s: string): string {
@@ -55,6 +61,9 @@ export function cleanMerchant(desc: string): string {
   let s = ` ${desc} `;
   for (const re of NOISE) s = s.replace(re, ' ');
   s = s.replace(/[|;:,_*#"]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // Código de país y ciudad al final ("CARREF HORTALEZA MADRID ES").
+  s = s.replace(/\s+(es|esp)$/i, '');
+  s = s.replace(/\s+(madrid|barcelona|valencia|sevilla|oviedo|gijon|gijón|bilbao|zaragoza|malaga|málaga|avil[eé]s|spain|espana|españa)$/i, '');
   s = s.replace(/^[-.\s]+|[-.\s]+$/g, '');
   if (!s) return titleCase(desc.trim()).slice(0, 40);
   // Limita a 4 palabras para que se lea de un vistazo.
